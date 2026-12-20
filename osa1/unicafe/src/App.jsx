@@ -1,12 +1,20 @@
 import { useState } from 'react'
 
+const Button = ({ handler, name }) => (
+    <button onClick={handler}>{name}</button>
+)
+
 const Buttons = ({ handlers }) => (
     <div>
         <h2>give feedback</h2>
-        <button onClick={handlers.good}>good</button>
-        <button onClick={handlers.neutral}>neutral</button>
-        <button onClick={handlers.bad}>bad</button>
+        <Button handler={handlers.good} name="good" />
+        <Button handler={handlers.neutral} name="neutral" />
+        <Button handler={handlers.bad} name="bad" />
     </div>
+)
+
+const StatsLine = ({ label, value }) => (
+    <p>{label} {value}</p>
 )
 
 const Stats = ({ data }) => {
@@ -18,12 +26,13 @@ const Stats = ({ data }) => {
     return amount > 0 ? (
         <div>
             <h2>statistics</h2>
-            <p>good {data.good}</p>
-            <p>neutral {data.neutral}</p>
-            <p>bad {data.bad}</p>
-            <p>all {amount}</p>
-            <p>average {avg}</p>
-            <p>positive {positive}</p>
+
+            <StatsLine label="good" value={data.good} />
+            <StatsLine label="neutral" value={data.neutral} />
+            <StatsLine label="bad" value={data.bad} />
+            <StatsLine label="all" value={data.all} />
+            <StatsLine label="average" value={avg} />
+            <StatsLine label="positive" value={positive} />
         </div>
     ) : (<p>No feedback given</p>)
 }
