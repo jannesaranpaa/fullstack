@@ -14,7 +14,7 @@ const Buttons = ({ handlers }) => (
 )
 
 const StatsLine = ({ label, value }) => (
-    <p>{label} {value}</p>
+    <tr><td>{label}</td><td>{value}</td></tr>
 )
 
 const Stats = ({ data }) => {
@@ -27,12 +27,16 @@ const Stats = ({ data }) => {
         <div>
             <h2>statistics</h2>
 
-            <StatsLine label="good" value={data.good} />
-            <StatsLine label="neutral" value={data.neutral} />
-            <StatsLine label="bad" value={data.bad} />
-            <StatsLine label="all" value={data.all} />
-            <StatsLine label="average" value={avg} />
-            <StatsLine label="positive" value={positive} />
+            <table>
+                <tbody>
+                    <StatsLine label="good" value={data.good} />
+                    <StatsLine label="neutral" value={data.neutral} />
+                    <StatsLine label="bad" value={data.bad} />
+                    <StatsLine label="all" value={amount} />
+                    <StatsLine label="average" value={avg.toFixed(1)} />
+                    <StatsLine label="positive" value={`${(positive * 100).toFixed(1)} %`} />
+                </tbody>
+            </table>
         </div>
     ) : (<p>No feedback given</p>)
 }
