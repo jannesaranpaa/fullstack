@@ -7,6 +7,12 @@ function getRandomIntInclusive(min, max) {
     return Math.floor(Math.random() * (maxFloored - minCeiled + 1) + minCeiled); // The maximum is inclusive and the minimum is inclusive
 }
 
+const Anecdote = ({ text, votes }) => (
+    <>
+        <p>{text}</p>
+        <p>has {votes} votes</p>
+    </>
+)
 const App = () => {
     const anecdotes = [
         'If it hurts, do it more often.',
@@ -29,13 +35,18 @@ const App = () => {
         setVotes(newVotes)
     }
 
+    const highest_idx = votes.indexOf(Math.max(...votes))
+
     return (
         <div>
 
-            <p>{anecdotes[selected]}</p>
-            <p>has {votes[selected]} votes</p>
+            <h2>Anecdote of the day</h2>
+            <Anecdote text={anecdotes[selected]} votes={votes[selected]} />
             <button onClick={() => vote(selected)}>vote</button>
             <button onClick={() => setSelected(getRandomIntInclusive(0, anecdotes.length - 1))}>next anecdote</button>
+
+            <h2>Anecdote with most votes</h2>
+            <Anecdote text={anecdotes[highest_idx]} votes={votes[highest_idx]} />
 
         </div>
     )
