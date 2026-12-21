@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
-import { readAllPersons } from './api'
+import { createPerson, deletePerson, readAllPersons } from './api'
 
-const Person = ({ person }) => {
+const Person = ({ person, refresh }) => {
     return (
-        <li>{person.name} {person.phone}</li>
+        <li>{person.name} {person.phone} <button onClick={async () => {
+            await deletePerson(person.id)
+            refresh()
+        }
+        }>x</button></li>
     )
 }
 
-const PersonList = ({ persons, searchKey }) => (
+const PersonList = ({ persons, searchKey, refresh }) => (
     <div>
         <h2>Numbers</h2>
         <ol>
-            {persons.filter(p => p.name.toLowerCase().includes(searchKey.toLowerCase())).map(p => <Person person={p} key={p.name} />)}
+            {persons.filter(p => p.name.toLowerCase().includes(searchKey.toLowerCase())).map(p => <Person person={p} key={p.id} refresh={refresh} />)}
         </ol>
     </div>
 )
@@ -66,7 +70,7 @@ const App = () => {
         setNewPhone("")
     }
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault()
         if (persons.find(p => p.name === newName)) {
             clear()
@@ -78,9 +82,8 @@ const App = () => {
         setPersons([...persons, { name: newName, phone: newPhone }])
 
         // Real entry
-        // axios.post(URL, { name: newName, phone: newPhone }).then(() => {
-        // refresh(); // Reload data to make sure we have everything
-        // })
+        await createPerson({ name: newName, phone: newPhone })
+        refresh()
 
         clear()
     }
@@ -93,7 +96,7 @@ const App = () => {
 
             <PersonForm handleSubmit={handleSubmit} newName={newName} setNewName={setNewName} newPhone={newPhone} setNewPhone={setNewPhone} />
 
-            <PersonList persons={persons} searchKey={searchKey} />
+            <PersonList persons={persons} searchKey={searchKey} refresh={refresh} />
 
         </div>
     )
