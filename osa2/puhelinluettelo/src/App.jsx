@@ -7,11 +7,15 @@ const Person = ({ person }) => {
 }
 const App = () => {
     const [persons, setPersons] = useState([
-        { name: 'Arto Hellas', phone: '040-1231244' }
+        { name: 'Arto Hellas', phone: '040-123456' },
+        { name: 'Ada Lovelace', phone: '39-44-5323523' },
+        { name: 'Dan Abramov', phone: '12-43-234345' },
+        { name: 'Mary Poppendieck', phone: '39-23-6423122' }
     ])
 
     const [newName, setNewName] = useState('')
     const [newPhone, setNewPhone] = useState('')
+    const [searchKey, setSearchKey] = useState('')
 
     function clear() {
         setNewName("")
@@ -33,7 +37,14 @@ const App = () => {
     return (
         <div>
             <h2>Phonebook</h2>
+            <div>
+                <label>
+                    filter shown with:
+                    <input type="search" value={searchKey} onChange={(e) => setSearchKey(e.target.value)} />
+                </label>
+            </div>
             <form onSubmit={handleSubmit}>
+                <h2>Add a new</h2>
                 <div>
                     name: <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
                 </div>
@@ -46,7 +57,7 @@ const App = () => {
             </form>
             <h2>Numbers</h2>
             <ol>
-                {persons.map(p => <Person person={p} key={p.name} />)}
+                {persons.filter(p => p.name.toLowerCase().includes(searchKey.toLowerCase())).map(p => <Person person={p} key={p.name} />)}
             </ol>
         </div>
     )
