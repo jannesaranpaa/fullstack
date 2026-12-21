@@ -5,6 +5,44 @@ const Person = ({ person }) => {
         <li>{person.name} {person.phone}</li>
     )
 }
+
+const PersonList = ({ persons, searchKey }) => (
+    <div>
+        <h2>Numbers</h2>
+        <ol>
+            {persons.filter(p => p.name.toLowerCase().includes(searchKey.toLowerCase())).map(p => <Person person={p} key={p.name} />)}
+        </ol>
+    </div>
+)
+
+const Search = ({ searchKey, setSearchKey }) => {
+    return (
+        <div>
+            <label>
+                filter shown with:
+                <input type="search" value={searchKey} onChange={(e) => setSearchKey(e.target.value)} />
+            </label>
+        </div>
+    )
+}
+
+const PersonForm = ({ handleSubmit, newName, setNewName, newPhone, setNewPhone }) => {
+    return (
+        <form onSubmit={handleSubmit}>
+            <h2>Add a new</h2>
+            <div>
+                name: <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
+            </div>
+            <div>
+                number: <input type="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
+            </div>
+            <div>
+                <button type="submit">add</button>
+            </div>
+        </form>
+    )
+}
+
 const App = () => {
     const [persons, setPersons] = useState([
         { name: 'Arto Hellas', phone: '040-123456' },
@@ -37,28 +75,13 @@ const App = () => {
     return (
         <div>
             <h2>Phonebook</h2>
-            <div>
-                <label>
-                    filter shown with:
-                    <input type="search" value={searchKey} onChange={(e) => setSearchKey(e.target.value)} />
-                </label>
-            </div>
-            <form onSubmit={handleSubmit}>
-                <h2>Add a new</h2>
-                <div>
-                    name: <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
-                </div>
-                <div>
-                    number: <input type="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
-                </div>
-                <div>
-                    <button type="submit">add</button>
-                </div>
-            </form>
-            <h2>Numbers</h2>
-            <ol>
-                {persons.filter(p => p.name.toLowerCase().includes(searchKey.toLowerCase())).map(p => <Person person={p} key={p.name} />)}
-            </ol>
+
+            <Search searchKey={searchKey} setSearchKey={setSearchKey} />
+
+            <PersonForm handleSubmit={handleSubmit} newName={newName} setNewName={setNewName} newPhone={newPhone} setNewPhone={setNewPhone} />
+
+            <PersonList persons={persons} searchKey={searchKey} />
+
         </div>
     )
 
