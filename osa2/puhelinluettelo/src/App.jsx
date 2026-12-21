@@ -2,25 +2,32 @@ import { useState } from 'react'
 
 const Person = ({ person }) => {
     return (
-        <li>{person.name}</li>
+        <li>{person.name} {person.phone}</li>
     )
 }
 const App = () => {
     const [persons, setPersons] = useState([
-        { name: 'Arto Hellas' }
+        { name: 'Arto Hellas', phone: '040-1231244' }
     ])
+
     const [newName, setNewName] = useState('')
+    const [newPhone, setNewPhone] = useState('')
+
+    function clear() {
+        setNewName("")
+        setNewPhone("")
+    }
 
     function handleSubmit(event) {
         event.preventDefault()
         if (persons.find(p => p.name === newName)) {
-            setNewName("")
+            clear()
             alert(`The person '${newName}' already exists!`)
             return;
         };
 
-        setPersons([...persons, { name: newName }])
-        setNewName("")
+        setPersons([...persons, { name: newName, phone: newPhone }])
+        clear()
     }
 
     return (
@@ -29,6 +36,9 @@ const App = () => {
             <form onSubmit={handleSubmit}>
                 <div>
                     name: <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
+                </div>
+                <div>
+                    number: <input type="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
                 </div>
                 <div>
                     <button type="submit">add</button>
