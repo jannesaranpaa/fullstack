@@ -13,6 +13,7 @@ const App = () => {
 
     function handleSubmit(event) {
         event.preventDefault()
+        if (persons.find(p => p.name === newName)) return;
         setPersons([...persons, { name: newName }])
         setNewName("")
     }
