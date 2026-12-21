@@ -1,7 +1,5 @@
-import axios from 'axios'
 import { useEffect, useState } from 'react'
-
-const URL = "http://localhost:3001/persons"
+import { readAllPersons } from './api'
 
 const Person = ({ person }) => {
     return (
@@ -49,11 +47,15 @@ const PersonForm = ({ handleSubmit, newName, setNewName, newPhone, setNewPhone }
 const App = () => {
     const [persons, setPersons] = useState([])
 
-    function refresh() {
-        axios.get(URL).then(res => setPersons(res.data));
+    async function refresh() {
+        const data = await readAllPersons();
+        setPersons(data)
     }
 
-    useEffect(refresh, [])
+    useEffect(() => {
+        // Ugly but effects need to be synchronous
+        (async () => await refresh())();
+    }, [])
 
     const [newName, setNewName] = useState('')
     const [newPhone, setNewPhone] = useState('')
@@ -76,9 +78,9 @@ const App = () => {
         setPersons([...persons, { name: newName, phone: newPhone }])
 
         // Real entry
-        axios.post(URL, { name: newName, phone: newPhone }).then(() => {
-            refresh(); // Reload data to make sure we have everything
-        })
+        // axios.post(URL, { name: newName, phone: newPhone }).then(() => {
+        // refresh(); // Reload data to make sure we have everything
+        // })
 
         clear()
     }
