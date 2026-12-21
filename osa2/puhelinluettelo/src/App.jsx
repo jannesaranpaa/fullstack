@@ -1,6 +1,8 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 
+const URL = "http://localhost:3001/persons"
+
 const Person = ({ person }) => {
     return (
         <li>{person.name} {person.phone}</li>
@@ -47,11 +49,11 @@ const PersonForm = ({ handleSubmit, newName, setNewName, newPhone, setNewPhone }
 const App = () => {
     const [persons, setPersons] = useState([])
 
-    useEffect(() => {
-        axios.get("http://localhost:3001/persons").then(res => {
-            setPersons(res.data);
-        })
-    }, [])
+    function refresh() {
+        axios.get(URL).then(res => setPersons(res.data));
+    }
+
+    useEffect(refresh, [])
 
     const [newName, setNewName] = useState('')
     const [newPhone, setNewPhone] = useState('')
@@ -70,7 +72,14 @@ const App = () => {
             return;
         };
 
+        // Optimistic entry
         setPersons([...persons, { name: newName, phone: newPhone }])
+
+        // Real entry
+        axios.post(URL, { name: newName, phone: newPhone }).then(() => {
+            refresh(); // Reload data to make sure we have everything
+        })
+
         clear()
     }
 
