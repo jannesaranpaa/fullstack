@@ -1,23 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createPerson, deletePerson, readAllPersons, updatePerson } from './api'
+import { Notification } from './Notification'
 
-const Person = ({ person, refresh }) => {
-    return (
-        <li>{person.name} {person.phone} <button onClick={async () => {
-            if (window.confirm(`Delete person '${person.name}'`)) {
-                await deletePerson(person.id)
-                refresh()
-            }
-        }
-        }>x</button></li>
-    )
-}
+const NOTIFICATION_TIMEOUT = 2000;
 
-const PersonList = ({ persons, searchKey, refresh }) => (
+const Person = ({ person, onDelete }) => (
+    <li>
+        {person.name} {person.phone} <button onClick={() => onDelete(person)}>x</button>
+    </li>
+)
+
+const PersonList = ({ persons, searchKey, onDelete }) => (
     <div>
         <h2>Numbers</h2>
         <ol>
-            {persons.filter(p => p.name.toLowerCase().includes(searchKey.toLowerCase())).map(p => <Person person={p} key={p.id} refresh={refresh} />)}
+            {persons
+                .filter(p => p.name.toLowerCase().includes(searchKey.toLowerCase()))
+                .map(p => <Person key={p.id} person={p} onDelete={onDelete} />)}
         </ol>
     </div>
 )
@@ -53,19 +52,59 @@ const PersonForm = ({ handleSubmit, newName, setNewName, newPhone, setNewPhone }
 const App = () => {
     const [persons, setPersons] = useState([])
 
-    async function refresh() {
-        const data = await readAllPersons();
-        setPersons(data)
+    const addNotification = useCallback((text, type) => {
+        const id = crypto.randomUUID()
+        setNotifications(prev => new Map(prev).set(id, { text, type }))
+
+        setTimeout(() => {
+            clearNotification(id)
+        }, NOTIFICATION_TIMEOUT)
+    }, [])
+
+    const attempt = useCallback(async (action, errorMessage, successMessage) => {
+        try {
+            await action()
+            if (successMessage) addNotification(successMessage, "info")
+            return true
+        } catch (err) {
+            console.error(errorMessage, err)
+            addNotification(errorMessage, "error")
+            return false
+        }
+    }, [addNotification])
+
+    const refresh = useCallback(async () => {
+        await attempt(async () => setPersons(await readAllPersons()), "Could not load persons")
+    }, [attempt])
+
+    async function handleDelete(person) {
+        if (!window.confirm(`Delete person '${person.name}'`)) return
+        await attempt(
+            () => deletePerson(person.id),
+            `Could not delete ${person.name}`,
+            `Deleted ${person.name}`
+        )
+        await refresh()
     }
 
     useEffect(() => {
         // Ugly but effects need to be synchronous
         (async () => await refresh())();
-    }, [])
+    }, [refresh])
 
     const [newName, setNewName] = useState('')
     const [newPhone, setNewPhone] = useState('')
     const [searchKey, setSearchKey] = useState('')
+
+    const [notifications, setNotifications] = useState(new Map());
+
+    function clearNotification(id) {
+        setNotifications(prev => {
+            const next = new Map(prev)
+            next.delete(id)
+            return next
+        })
+    }
 
     function clear() {
         setNewName("")
@@ -74,37 +113,47 @@ const App = () => {
 
     async function handleSubmit(event) {
         event.preventDefault()
-        const found = persons.find(p => p.name === newName);
-        if (found) {
-            if (confirm(`The person '${newName}' already exists in the phonebook. Replace the old number?`)) {
-                const newData = { ...found, phone: newPhone }
-                setPersons([...persons.filter(p => p.name !== newName), newData])
-                await updatePerson(found.id, newData)
-                clear();
-                refresh();
-            }
-            return;
-        };
 
-        // Optimistic entry
-        setPersons([...persons, { name: newName, phone: newPhone }])
+        const found = persons.find(p => p.name === newName)
+        if (found && !window.confirm(
+            `The person '${newName}' already exists in the phonebook. Replace the old number?`
+        )) return
 
-        // Real entry
-        await createPerson({ name: newName, phone: newPhone })
-        refresh()
+        const person = { ...found, name: newName, phone: newPhone }
 
-        clear()
+        // Optimistic update
+        setPersons(prev => found
+            ? prev.map(p => p.id === found.id ? person : p)
+            : [...prev, { ...person, id: crypto.randomUUID() }] // temporary key
+        )
+
+        const ok = await attempt(
+            () => found ? updatePerson(found.id, person) : createPerson(person),
+            `Could not ${found ? "update" : "add"} ${newName}`,
+            `${found ? "Updated" : "Added"} ${newName}`
+        )
+
+        if (ok) clear()
+        await refresh() // sync with server, or roll back on failure
     }
 
     return (
         <div>
             <h2>Phonebook</h2>
 
+            <ul className="NotificationList">
+                {Array.from(notifications, ([id, n]) => (
+                    <li key={id}>
+                        <Notification type={n.type} text={n.text} clear={() => clearNotification(id)} />
+                    </li>
+                ))}
+            </ul>
+
             <Search searchKey={searchKey} setSearchKey={setSearchKey} />
 
             <PersonForm handleSubmit={handleSubmit} newName={newName} setNewName={setNewName} newPhone={newPhone} setNewPhone={setNewPhone} />
 
-            <PersonList persons={persons} searchKey={searchKey} refresh={refresh} />
+            <PersonList persons={persons} searchKey={searchKey} onDelete={handleDelete} />
 
         </div>
     )
