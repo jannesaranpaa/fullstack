@@ -13,7 +13,12 @@ const App = () => {
 
     function handleSubmit(event) {
         event.preventDefault()
-        if (persons.find(p => p.name === newName)) return;
+        if (persons.find(p => p.name === newName)) {
+            setNewName("")
+            alert(`The person '${newName}' already exists!`)
+            return;
+        };
+
         setPersons([...persons, { name: newName }])
         setNewName("")
     }
