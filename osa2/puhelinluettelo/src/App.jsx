@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createPerson, deletePerson, readAllPersons } from './api'
+import { createPerson, deletePerson, readAllPersons, updatePerson } from './api'
 
 const Person = ({ person, refresh }) => {
     return (
@@ -74,9 +74,15 @@ const App = () => {
 
     async function handleSubmit(event) {
         event.preventDefault()
-        if (persons.find(p => p.name === newName)) {
-            clear()
-            alert(`The person '${newName}' already exists!`)
+        const found = persons.find(p => p.name === newName);
+        if (found) {
+            if (confirm(`The person '${newName}' already exists in the phonebook. Replace the old number?`)) {
+                const newData = { ...found, phone: newPhone }
+                setPersons([...persons.filter(p => p.name !== newName), newData])
+                await updatePerson(found.id, newData)
+                clear();
+                refresh();
+            }
             return;
         };
 
