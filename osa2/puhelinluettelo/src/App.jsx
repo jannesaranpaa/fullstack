@@ -4,8 +4,10 @@ import { createPerson, deletePerson, readAllPersons } from './api'
 const Person = ({ person, refresh }) => {
     return (
         <li>{person.name} {person.phone} <button onClick={async () => {
-            await deletePerson(person.id)
-            refresh()
+            if (window.confirm(`Delete person '${person.name}'`)) {
+                await deletePerson(person.id)
+                refresh()
+            }
         }
         }>x</button></li>
     )
