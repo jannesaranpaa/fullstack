@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 
 const URL = "https://studies.cs.helsinki.fi/restcountries"
 
-const CountryResult = ({ country }) => (
+const CountryResult = ({ country, onSelect }) => (
     <li>
         {country.name.common}
+        <button onClick={() => onSelect(country.name.common)}>Show</button>
     </li>
 )
 
@@ -45,13 +46,13 @@ const SingleResult = ({ name }) => {
     )
 }
 
-const ResultList = ({ results }) => (
+const ResultList = ({ results, onSelect }) => (
     <ul>
-        {results.map(r => <CountryResult key={r.cca3} country={r} />)}
+        {results.map(r => <CountryResult key={r.cca3} country={r} onSelect={onSelect} />)}
     </ul>
 )
 
-const ResultView = ({ results }) => {
+const ResultView = ({ results, onSelect }) => {
     if (results.length == 0) {
         return (
             <p>No results found</p>
@@ -68,7 +69,7 @@ const ResultView = ({ results }) => {
         )
     }
     else {
-        return (<ResultList results={results} />)
+        return (<ResultList results={results} onSelect={onSelect} />)
     }
 }
 const App = () => {
@@ -82,6 +83,10 @@ const App = () => {
     const [searchKey, setSearchKey] = useState("")
     const results = countries.filter(c => c.name.common.toLowerCase().includes(searchKey.toLowerCase()));
 
+    function selectCountry(name) {
+        setSearchKey(name)
+    }
+
     return (
         <div>
             <label>
@@ -89,7 +94,7 @@ const App = () => {
                 <input type="search" value={searchKey} onChange={(e) => setSearchKey(e.target.value)} />
             </label>
 
-            <ResultView results={results} />
+            <ResultView results={results} onSelect={selectCountry} />
         </div>
     )
 }
