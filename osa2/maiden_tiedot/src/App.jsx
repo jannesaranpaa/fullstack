@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 
 const URL = "https://studies.cs.helsinki.fi/restcountries"
 const WEATHER_API_KEY = import.meta.env.VITE_OPENWEATHERMAP_API_KEY
-const WEATHER_URL = "https://api.openweathermap.org/data/2.5/weather?q="
 
 const CountryResult = ({ country, onSelect }) => (
     <li>
