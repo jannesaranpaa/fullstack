@@ -2,6 +2,8 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 
 const URL = "https://studies.cs.helsinki.fi/restcountries"
+const WEATHER_API_KEY = import.meta.env.VITE_OPENWEATHERMAP_API_KEY
+const WEATHER_URL = "https://api.openweathermap.org/data/2.5/weather?q="
 
 const CountryResult = ({ country, onSelect }) => (
     <li>
@@ -9,6 +11,13 @@ const CountryResult = ({ country, onSelect }) => (
         <button onClick={() => onSelect(country.name.common)}>Show</button>
     </li>
 )
+
+async function fetch_weather(city, countryCode) {
+    const res = await axios.get("https://api.openweathermap.org/data/2.5/weather", {
+        params: { q: `${city},${countryCode}`, appid: WEATHER_API_KEY, units: "metric" },
+    })
+    return res.data
+}
 
 async function fetch_countries() {
     return (await axios.get(`${URL}/api/all`)).data
@@ -20,15 +29,18 @@ async function fetch_country(countryName) {
 
 const SingleResult = ({ name }) => {
     const [country, setCountry] = useState(null);
+    const [weather, setWeather] = useState(null);
 
     useEffect(() => {
-        fetch_country(name)
-            .then(res => {
-                setCountry(res)
-            })
+        fetch_country(name).then(setCountry)
     }, [name])
 
-    return !country ? (<></>) : (
+    useEffect(() => {
+        if (!country) return
+        fetch_weather(country.capital[0], country.cca2).then(setWeather)
+    }, [country])
+
+    return (!country || !weather) ? (<p>loading...</p>) : (
         <div>
             <h2>{country.name.common}</h2>
             <p>Capital: {country.capital}</p>
@@ -40,6 +52,12 @@ const SingleResult = ({ name }) => {
                     Object.values(country.languages).map(l => (<li key={l}>{l}</li>))
                 }
             </ul>
+
+            <h3>Weather in {country.name.common}</h3>
+
+            <p>Temperature: {(weather.main.temp).toFixed(0)}°C</p>
+            <img src={`https://openweathermap.org/payload/api/media/file/${weather.weather[0].icon}.png`} />
+            <p>Wind: {weather.wind.speed} m/s</p>
 
             <img src={country.flags.svg} alt={country.flags.alt} width="300" />
         </div>
