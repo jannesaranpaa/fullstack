@@ -1,0 +1,97 @@
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+
+const URL = "https://studies.cs.helsinki.fi/restcountries"
+
+const CountryResult = ({ country }) => (
+    <li>
+        {country.name.common}
+    </li>
+)
+
+async function fetch_countries() {
+    return (await axios.get(`${URL}/api/all`)).data
+}
+
+async function fetch_country(countryName) {
+    return (await axios.get(`${URL}/api/name/${countryName}`)).data
+}
+
+const SingleResult = ({ name }) => {
+    const [country, setCountry] = useState(null);
+
+    useEffect(() => {
+        fetch_country(name)
+            .then(res => {
+                setCountry(res)
+            })
+    }, [name])
+
+    return !country ? (<></>) : (
+        <div>
+            <h2>{country.name.common}</h2>
+            <p>Capital: {country.capital}</p>
+            <p>Area: {country.area}</p>
+
+            <h3>Languages</h3>
+            <ul>
+                {
+                    Object.values(country.languages).map(l => (<li key={l}>{l}</li>))
+                }
+            </ul>
+
+            <img src={country.flags.svg} alt={country.flags.alt} width="300" />
+        </div>
+    )
+}
+
+const ResultList = ({ results }) => (
+    <ul>
+        {results.map(r => <CountryResult key={r.cca3} country={r} />)}
+    </ul>
+)
+
+const ResultView = ({ results }) => {
+    if (results.length == 0) {
+        return (
+            <p>No results found</p>
+        )
+    }
+    else if (results.length == 1) {
+        return (
+            <SingleResult name={results[0].name.common} />
+        )
+    }
+    else if (results.length > 10) {
+        return (
+            <p>Too many search results</p>
+        )
+    }
+    else {
+        return (<ResultList results={results} />)
+    }
+}
+const App = () => {
+
+    const [countries, setCountries] = useState([])
+    useEffect(() => {
+        fetch_countries()
+            .then(data => setCountries(data))
+    }, [])
+
+    const [searchKey, setSearchKey] = useState("")
+    const results = countries.filter(c => c.name.common.toLowerCase().includes(searchKey.toLowerCase()));
+
+    return (
+        <div>
+            <label>
+                <span>Search:</span>
+                <input type="search" value={searchKey} onChange={(e) => setSearchKey(e.target.value)} />
+            </label>
+
+            <ResultView results={results} />
+        </div>
+    )
+}
+
+export default App
