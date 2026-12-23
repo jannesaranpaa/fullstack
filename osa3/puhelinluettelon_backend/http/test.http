@@ -1,0 +1,11 @@
+@host = http://localhost:3001
+
+### List notes
+# @name listNotes
+GET {{host}}/api/notes
+Accept: application/json
+
+?? status == 200
+?? js response.parsedBody.length > 0
+?? js response.parsedBody[0].id exists
+?? js response.parsedBody[0].content isString
