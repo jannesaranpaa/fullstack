@@ -6,7 +6,7 @@ const NOTIFICATION_TIMEOUT = 2000;
 
 const Person = ({ person, onDelete }) => (
     <li>
-        {person.name} {person.phone} <button onClick={() => onDelete(person)}>x</button>
+        {person.name} {person.number} <button onClick={() => onDelete(person)}>x</button>
     </li>
 )
 
@@ -32,7 +32,7 @@ const Search = ({ searchKey, setSearchKey }) => {
     )
 }
 
-const PersonForm = ({ handleSubmit, newName, setNewName, newPhone, setNewPhone }) => {
+const PersonForm = ({ handleSubmit, newName, setNewName, newnumber, setNewnumber }) => {
     return (
         <form onSubmit={handleSubmit}>
             <h2>Add a new</h2>
@@ -40,7 +40,7 @@ const PersonForm = ({ handleSubmit, newName, setNewName, newPhone, setNewPhone }
                 name: <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
             </div>
             <div>
-                number: <input type="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
+                number: <input type="tel" value={newnumber} onChange={(e) => setNewnumber(e.target.value)} />
             </div>
             <div>
                 <button type="submit">add</button>
@@ -93,7 +93,7 @@ const App = () => {
     }, [refresh])
 
     const [newName, setNewName] = useState('')
-    const [newPhone, setNewPhone] = useState('')
+    const [newnumber, setNewnumber] = useState('')
     const [searchKey, setSearchKey] = useState('')
 
     const [notifications, setNotifications] = useState(new Map());
@@ -108,7 +108,7 @@ const App = () => {
 
     function clear() {
         setNewName("")
-        setNewPhone("")
+        setNewnumber("")
     }
 
     async function handleSubmit(event) {
@@ -116,10 +116,10 @@ const App = () => {
 
         const found = persons.find(p => p.name === newName)
         if (found && !window.confirm(
-            `The person '${newName}' already exists in the phonebook. Replace the old number?`
+            `The person '${newName}' already exists in the numberbook. Replace the old number?`
         )) return
 
-        const person = { ...found, name: newName, phone: newPhone }
+        const person = { ...found, name: newName, number: newnumber }
 
         // Optimistic update
         setPersons(prev => found
@@ -139,7 +139,7 @@ const App = () => {
 
     return (
         <div>
-            <h2>Phonebook</h2>
+            <h2>numberbook</h2>
 
             <ul className="NotificationList">
                 {Array.from(notifications, ([id, n]) => (
@@ -151,7 +151,7 @@ const App = () => {
 
             <Search searchKey={searchKey} setSearchKey={setSearchKey} />
 
-            <PersonForm handleSubmit={handleSubmit} newName={newName} setNewName={setNewName} newPhone={newPhone} setNewPhone={setNewPhone} />
+            <PersonForm handleSubmit={handleSubmit} newName={newName} setNewName={setNewName} newnumber={newnumber} setNewnumber={setNewnumber} />
 
             <PersonList persons={persons} searchKey={searchKey} onDelete={handleDelete} />
 

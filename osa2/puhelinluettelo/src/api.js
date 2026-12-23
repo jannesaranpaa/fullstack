@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-const URL = "http://localhost:3001/persons"
+const URL = import.meta.env.VITE_API_URL
 
-export const readAllPersons = async () => (await axios.get(URL)).data
-export const readPerson = async (id) => (await axios.get(`${URL}/${id}`)).data
-export const createPerson = (data) => axios.post(URL, data)
-export const updatePerson = (id, data) => axios.put(`${URL}/${id}`, data)
-export const deletePerson = (id) => axios.delete(`${URL}/${id}`)
+export const readAllPersons = async () => (await axios.get(`${URL}/persons`)).data
+export const readPerson = async (id) => (await axios.get(`${URL}/persons/${id}`)).data
+export const createPerson = (data) => axios.post(`${URL}/persons`, data)
+export const updatePerson = (id, data) => axios.put(`${URL}/persons/${id}`, data)
+export const deletePerson = (id) => axios.delete(`${URL}/persons/${id}`)
