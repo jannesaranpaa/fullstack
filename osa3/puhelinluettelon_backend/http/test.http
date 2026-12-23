@@ -1,11 +1,56 @@
 @host = http://localhost:3001
 
-### List notes
-# @name listNotes
-GET {{host}}/api/notes
+### Create a person
+# @name created
+POST {{host}}/api/persons
+Content-Type: application/json
+
+{ "name": "Test Person", "number": "050-1234567" }
+
+?? status == 201
+?? js response.parsedBody.id exists
+?? js response.parsedBody.name == Test Person
+?? js response.parsedBody.number isString
+
+### The created person can be fetched
+GET {{host}}/api/persons/{{created.id}}
 Accept: application/json
 
 ?? status == 200
-?? js response.parsedBody.length > 0
-?? js response.parsedBody[0].id exists
-?? js response.parsedBody[0].content isString
+?? js response.parsedBody.name == Test Person
+
+### Missing name is rejected
+POST {{host}}/api/persons
+Content-Type: application/json
+
+{ "number": "050-1234567" }
+
+?? status == 422
+?? js response.parsedBody.error exists
+
+### Missing number is rejected
+POST {{host}}/api/persons
+Content-Type: application/json
+
+{ "name": "No Number" }
+
+?? status == 422
+?? js response.parsedBody.error exists
+
+### Duplicate name is rejected
+POST {{host}}/api/persons
+Content-Type: application/json
+
+{ "name": "Test Person", "number": "050-7654321" }
+
+?? status == 409
+
+### Delete the created person
+DELETE {{host}}/api/persons/{{created.id}}
+
+?? status == 204
+
+### The deleted person is gone
+GET {{host}}/api/persons/{{created.id}}
+
+?? status == 404
