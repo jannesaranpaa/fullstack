@@ -1,0 +1,9 @@
+# Production compose file, installed on the VPS as /opt/puhelinluettelo/compose.yaml.
+# The image is built locally and shipped by scripts/deploy.sh, never built on the server.
+services:
+  app:
+    image: puhelinluettelo:latest
+    ports:
+      # Only nginx on the host may reach the app.
+      - "127.0.0.1:3020:3000"
+    restart: unless-stopped
