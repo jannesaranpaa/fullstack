@@ -37,6 +37,24 @@ Content-Type: application/json
 ?? status == 422
 ?? js response.parsedBody.error exists
 
+### Too short name is rejected
+POST {{host}}/api/persons
+Content-Type: application/json
+
+{ "name": "Jo", "number": "050-1234567" }
+
+?? status == 400
+?? js response.parsedBody.error exists
+
+### Invalid number is rejected
+POST {{host}}/api/persons
+Content-Type: application/json
+
+{ "name": "Bad Number", "number": "10-22-334455" }
+
+?? status == 400
+?? js response.parsedBody.error exists
+
 ### Duplicate name is rejected
 POST {{host}}/api/persons
 Content-Type: application/json
@@ -62,6 +80,15 @@ Content-Type: application/json
 { "name": "Test Person" }
 
 ?? status == 422
+
+### Updating to an invalid number is rejected
+PUT {{host}}/api/persons/{{created.id}}
+Content-Type: application/json
+
+{ "name": "Test Person", "number": "123" }
+
+?? status == 400
+?? js response.parsedBody.error exists
 
 ### Malformed id is rejected
 GET {{host}}/api/persons/2

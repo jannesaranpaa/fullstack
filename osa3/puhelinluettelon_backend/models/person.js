@@ -7,8 +7,18 @@ mongoose.connect(process.env.MONGODB_URI, { family: 4 })
     .catch(error => console.error('error connecting to MongoDB:', error.message))
 
 const personSchema = new mongoose.Schema({
-    name: String,
-    number: String,
+    name: {
+        type: String,
+        minlength: [3, 'name must be at least 3 characters long'],
+        required: true
+    },
+    number: {
+        type: String,
+        validate: {
+            validator: v => v.length >= 8 && /^\d{2,3}-\d+$/.test(v),
+            message: props => `${props.value} is not a valid phone number (use a format like 040-1234567)`
+        }
+    },
 })
 
 personSchema.set('toJSON', {

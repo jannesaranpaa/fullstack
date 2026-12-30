@@ -63,7 +63,7 @@ app.put("/api/persons/:id", async (request, response) => {
     const person = await Person.findByIdAndUpdate(
         request.params.id,
         { number },
-        { returnDocument: 'after' }
+        { returnDocument: 'after', runValidators: true }
     )
 
     if (person) {
@@ -91,6 +91,10 @@ app.use((error, request, response, next) => {
     }
     if (error.name === 'CastError') {
         return response.status(400).json({ error: 'malformatted id' })
+    }
+    if (error.name === 'ValidationError') {
+        const message = Object.values(error.errors).map(e => e.message).join(', ')
+        return response.status(400).json({ error: message })
     }
     response.status(error.status || 500).json({ error: error.message })
 })
