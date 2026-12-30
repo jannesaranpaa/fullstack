@@ -1,10 +1,9 @@
+require('dotenv').config()
+
 const express = require('express')
 const morgan = require('morgan')
 const cors = require('cors')
-const mongoose = require('mongoose')
-
-require('dotenv').config()
-
+const Person = require('./models/person')
 
 morgan.token('body', (req) => {
     return req.method === 'POST' && req.body ? JSON.stringify(req.body) : ''
@@ -16,26 +15,6 @@ app.use(cors())
 app.use(express.json())
 app.use(morgan(":method :url :status :res[content-length] - :response-time ms :body"))
 app.use(express.static('dist'))
-
-const DB_URL = process.env.MONGODB_URI
-
-mongoose.set('strictQuery', false)
-mongoose.connect(DB_URL, { family: 4 })
-
-const personSchema = new mongoose.Schema({
-    name: String,
-    number: String,
-})
-
-personSchema.set('toJSON', {
-    transform: (document, returned) => {
-        returned.id = returned._id.toString()
-        delete returned._id
-        delete returned.__v
-    }
-})
-
-const Person = mongoose.model('Person', personSchema)
 
 app.get("/api/persons", async (request, response) => {
     const persons = await Person.find({})

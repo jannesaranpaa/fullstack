@@ -5,6 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY index.js ./
+COPY models ./models
 COPY dist ./dist
 USER node
 EXPOSE 3000
