@@ -37,7 +37,7 @@ app.delete("/api/persons/:id", async (request, response) => {
 })
 
 app.post("/api/persons", async (request, response) => {
-    const { name, number } = request.body
+    const { name, number } = request.body ?? {}
 
     if (!name) {
         return response.status(422).json({ error: "missing required field: name" })
@@ -45,12 +45,32 @@ app.post("/api/persons", async (request, response) => {
     if (!number) {
         return response.status(422).json({ error: "missing required field: number" })
     }
-    // if (await Person.exists({ name })) {
-    //     return response.status(409).json({ error: "name must be unique" })
-    // }
+    if (await Person.exists({ name })) {
+        return response.status(409).json({ error: "name must be unique" })
+    }
 
     const person = await new Person({ name, number }).save()
     response.status(201).json(person)
+})
+
+app.put("/api/persons/:id", async (request, response) => {
+    const { number } = request.body ?? {}
+
+    if (!number) {
+        return response.status(422).json({ error: "missing required field: number" })
+    }
+
+    const person = await Person.findByIdAndUpdate(
+        request.params.id,
+        { number },
+        { returnDocument: 'after' }
+    )
+
+    if (person) {
+        response.json(person)
+    } else {
+        response.status(404).end()
+    }
 })
 
 app.get("/info", async (request, response) => {
