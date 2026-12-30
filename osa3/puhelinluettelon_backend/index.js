@@ -13,15 +13,15 @@ const app = express()
 
 app.use(cors())
 app.use(express.json())
-app.use(morgan(":method :url :status :res[content-length] - :response-time ms :body"))
+app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'))
 app.use(express.static('dist'))
 
-app.get("/api/persons", async (request, response) => {
+app.get('/api/persons', async (request, response) => {
     const persons = await Person.find({})
     response.json(persons)
 })
 
-app.get("/api/persons/:id", async (request, response) => {
+app.get('/api/persons/:id', async (request, response) => {
     const person = await Person.findById(request.params.id)
 
     if (person) {
@@ -31,33 +31,33 @@ app.get("/api/persons/:id", async (request, response) => {
     }
 })
 
-app.delete("/api/persons/:id", async (request, response) => {
+app.delete('/api/persons/:id', async (request, response) => {
     await Person.findByIdAndDelete(request.params.id)
     response.status(204).end()
 })
 
-app.post("/api/persons", async (request, response) => {
+app.post('/api/persons', async (request, response) => {
     const { name, number } = request.body ?? {}
 
     if (!name) {
-        return response.status(422).json({ error: "missing required field: name" })
+        return response.status(422).json({ error: 'missing required field: name' })
     }
     if (!number) {
-        return response.status(422).json({ error: "missing required field: number" })
+        return response.status(422).json({ error: 'missing required field: number' })
     }
     if (await Person.exists({ name })) {
-        return response.status(409).json({ error: "name must be unique" })
+        return response.status(409).json({ error: 'name must be unique' })
     }
 
     const person = await new Person({ name, number }).save()
     response.status(201).json(person)
 })
 
-app.put("/api/persons/:id", async (request, response) => {
+app.put('/api/persons/:id', async (request, response) => {
     const { number } = request.body ?? {}
 
     if (!number) {
-        return response.status(422).json({ error: "missing required field: number" })
+        return response.status(422).json({ error: 'missing required field: number' })
     }
 
     const person = await Person.findByIdAndUpdate(
@@ -73,7 +73,7 @@ app.put("/api/persons/:id", async (request, response) => {
     }
 })
 
-app.get("/info", async (request, response) => {
+app.get('/info', async (request, response) => {
     const amount = await Person.countDocuments()
     const date = new Date()
     const html = `<html><body>
