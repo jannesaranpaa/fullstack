@@ -1,0 +1,12 @@
+# Local development database. Start with: docker compose -f compose.dev.yaml up -d
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      # Only reachable from this machine.
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:

@@ -1,6 +1,9 @@
 const express = require('express')
 const morgan = require('morgan')
 const cors = require('cors')
+const mongoose = require('mongoose')
+
+require('dotenv').config()
 
 
 morgan.token('body', (req) => {
@@ -13,6 +16,19 @@ app.use(cors())
 app.use(express.json())
 app.use(morgan(":method :url :status :res[content-length] - :response-time ms :body"))
 app.use(express.static('dist'))
+
+const DB_URL = process.env.MONGODB_URI
+
+mongoose.set('strictQuery', false)
+mongoose.connect(DB_URL, { family: 4 })
+
+const personSchema = new mongoose.Schema({
+    id: String,
+    name: String,
+    number: String,
+})
+
+const Person = mongoose.model('Person', personSchema)
 
 let persons = [
     {
@@ -38,12 +54,15 @@ let persons = [
 ]
 
 app.get("/api/persons", (request, response) => {
-    response.json(persons)
+    Person.find({}).then(res => {
+        response.json(res)
+    });
 })
 
 app.get("/api/persons/:id", (request, response) => {
     const id = request.params.id
-    const person = persons.find(person => person.id === id)
+    // const person = persons.find(person => person.id === id)
+    const person = Person.find({ id: id })
 
     if (person) {
         response.json(person)
@@ -55,26 +74,28 @@ app.get("/api/persons/:id", (request, response) => {
 
 app.delete("/api/persons/:id", (request, response) => {
     const id = request.params.id
-    persons = persons.filter(person => person.id !== id)
+    // persons = persons.filter(person => person.id !== id)
+
+    Person.deleteOne({ id: id })
 
     response.status(204).end()
 })
 
 app.post("/api/persons", (request, response) => {
-    const id = crypto.randomUUID()
-    const oldPerson = request.body
-    const person = { ...oldPerson, id: id }
+    // const id = crypto.randomUUID()
 
-    if (!person.name) {
+    if (!request.body.name) {
         return response.status(422).json({ error: "missing required field: name" })
     }
-    else if (!person.name || !person.number) {
+    else if (!request.body.name || !request.body.number) {
         return response.status(422).json({ error: "missing required field: number" })
-    }
-    else if (persons.find(p => p.name === person.name)) {
-        return response.status(409).json({ error: "name must be unique" })
+        // }
+        // else if (Person.find({ name: request.body.name })) {
+        // return response.status(409).json({ error: "name must be unique" })
     } else {
-        persons.push(person)
+        console.log(request.body)
+        const person = new Person(request.body)
+        person.save()
         response.status(201).json(person).end()
     }
 })
