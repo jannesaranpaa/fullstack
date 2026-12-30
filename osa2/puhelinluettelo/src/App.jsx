@@ -3,6 +3,7 @@ import { createPerson, deletePerson, readAllPersons, updatePerson } from './api'
 import { Notification } from './Notification'
 
 const NOTIFICATION_TIMEOUT = 2000;
+const ERROR_TIMEOUT = 6000;
 
 const Person = ({ person, onDelete }) => (
     <li>
@@ -58,7 +59,7 @@ const App = () => {
 
         setTimeout(() => {
             clearNotification(id)
-        }, NOTIFICATION_TIMEOUT)
+        }, type === "error" ? ERROR_TIMEOUT : NOTIFICATION_TIMEOUT)
     }, [])
 
     const attempt = useCallback(async (action, errorMessage, successMessage) => {
@@ -68,7 +69,8 @@ const App = () => {
             return true
         } catch (err) {
             console.error(errorMessage, err)
-            addNotification(errorMessage, "error")
+            const reason = err.response?.data?.error
+            addNotification(reason ? `${errorMessage}: ${reason}` : errorMessage, "error")
             return false
         }
     }, [addNotification])
