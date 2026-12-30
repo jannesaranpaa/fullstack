@@ -45,6 +45,35 @@ Content-Type: application/json
 
 ?? status == 409
 
+### The number can be updated
+PUT {{host}}/api/persons/{{created.id}}
+Content-Type: application/json
+
+{ "name": "Test Person", "number": "050-7654321" }
+
+?? status == 200
+?? js response.parsedBody.id == {{created.id}}
+?? js response.parsedBody.number == 050-7654321
+
+### Updating without a number is rejected
+PUT {{host}}/api/persons/{{created.id}}
+Content-Type: application/json
+
+{ "name": "Test Person" }
+
+?? status == 422
+
+### Malformed id is rejected
+GET {{host}}/api/persons/2
+
+?? status == 400
+?? js response.parsedBody.error exists
+
+### Info page works
+GET {{host}}/info
+
+?? status == 200
+
 ### Delete the created person
 DELETE {{host}}/api/persons/{{created.id}}
 
@@ -52,5 +81,13 @@ DELETE {{host}}/api/persons/{{created.id}}
 
 ### The deleted person is gone
 GET {{host}}/api/persons/{{created.id}}
+
+?? status == 404
+
+### Updating a deleted person fails
+PUT {{host}}/api/persons/{{created.id}}
+Content-Type: application/json
+
+{ "name": "Test Person", "number": "050-1234567" }
 
 ?? status == 404
