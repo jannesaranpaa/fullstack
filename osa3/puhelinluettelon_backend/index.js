@@ -23,91 +23,77 @@ mongoose.set('strictQuery', false)
 mongoose.connect(DB_URL, { family: 4 })
 
 const personSchema = new mongoose.Schema({
-    id: String,
     name: String,
     number: String,
 })
 
-const Person = mongoose.model('Person', personSchema)
-
-let persons = [
-    {
-        id: "1",
-        name: "Arto Hellas",
-        number: "040-123456"
-    },
-    {
-        id: "2",
-        name: "Ada Lovelace",
-        number: "39-44-5323523"
-    },
-    {
-        id: "3",
-        name: "Dan Abramov",
-        number: "12-43-234345"
-    },
-    {
-        id: "4",
-        name: "Mary Poppendieck",
-        number: "39-23-6423122"
-    },
-]
-
-app.get("/api/persons", (request, response) => {
-    Person.find({}).then(res => {
-        response.json(res)
-    });
+personSchema.set('toJSON', {
+    transform: (document, returned) => {
+        returned.id = returned._id.toString()
+        delete returned._id
+        delete returned.__v
+    }
 })
 
-app.get("/api/persons/:id", (request, response) => {
-    const id = request.params.id
-    // const person = persons.find(person => person.id === id)
-    const person = Person.find({ id: id })
+const Person = mongoose.model('Person', personSchema)
+
+app.get("/api/persons", async (request, response) => {
+    const persons = await Person.find({})
+    response.json(persons)
+})
+
+app.get("/api/persons/:id", async (request, response) => {
+    const person = await Person.findById(request.params.id)
 
     if (person) {
         response.json(person)
-    }
-    else {
+    } else {
         response.status(404).end()
     }
 })
 
-app.delete("/api/persons/:id", (request, response) => {
-    const id = request.params.id
-    // persons = persons.filter(person => person.id !== id)
-
-    Person.deleteOne({ id: id })
-
+app.delete("/api/persons/:id", async (request, response) => {
+    await Person.findByIdAndDelete(request.params.id)
     response.status(204).end()
 })
 
-app.post("/api/persons", (request, response) => {
-    // const id = crypto.randomUUID()
+app.post("/api/persons", async (request, response) => {
+    const { name, number } = request.body
 
-    if (!request.body.name) {
+    if (!name) {
         return response.status(422).json({ error: "missing required field: name" })
     }
-    else if (!request.body.name || !request.body.number) {
+    if (!number) {
         return response.status(422).json({ error: "missing required field: number" })
-        // }
-        // else if (Person.find({ name: request.body.name })) {
-        // return response.status(409).json({ error: "name must be unique" })
-    } else {
-        console.log(request.body)
-        const person = new Person(request.body)
-        person.save()
-        response.status(201).json(person).end()
     }
+    // if (await Person.exists({ name })) {
+    //     return response.status(409).json({ error: "name must be unique" })
+    // }
+
+    const person = await new Person({ name, number }).save()
+    response.status(201).json(person)
 })
 
-app.get("/info", (request, response) => {
-    const amount = persons.length
+app.get("/info", async (request, response) => {
+    const amount = await Person.countDocuments()
     const date = new Date()
     const html = `<html><body>
 <p>Phonebook has info for ${amount} people</p>
 <p>${date}</p>
 </body></html>`
     response.send(html)
+})
+
+app.use((error, request, response, next) => {
+    console.error(error.message)
+
+    if (response.headersSent) {
+        return next(error)
+    }
+    if (error.name === 'CastError') {
+        return response.status(400).json({ error: 'malformatted id' })
+    }
+    response.status(error.status || 500).json({ error: error.message })
 })
 
 const PORT = process.env.PORT || 3001
